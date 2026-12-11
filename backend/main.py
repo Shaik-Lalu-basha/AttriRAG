@@ -11,6 +11,7 @@ from docx import Document
 from fastapi import FastAPI, File, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from fastapi.responses import RedirectResponse
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
@@ -158,6 +159,26 @@ async def optional_llm_answer(question: str, passages: list[dict]) -> Optional[s
 class Question(BaseModel):
     question: str
     conversation_id: Optional[str] = None
+
+
+@app.get("/")
+def root():
+    return {
+        "name": "AttriRAG API",
+        "status": "running",
+        "health": "/api/health",
+        "documentation": "/docs",
+    }
+
+
+@app.get("/api")
+def api_root():
+    return RedirectResponse(url="/docs")
+
+
+@app.get("/api/docs")
+def api_docs_alias():
+    return RedirectResponse(url="/docs")
 
 
 @app.get("/api/health")
