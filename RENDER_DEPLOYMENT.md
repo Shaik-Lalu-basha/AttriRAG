@@ -1,26 +1,20 @@
 # Deploy AttriRAG on Render
 
-## 1. Deploy the backend
+## 1. Deploy the complete application
 
 1. Push this repository to GitHub.
 2. In Render, choose **New > Blueprint** and select `render.yaml`.
-3. Set `CORS_ORIGINS` to the frontend origin, for example `https://attrirag-frontend.onrender.com`.
-4. Set `LLM_API_KEY` to the server-side OpenAI API key.
-5. Wait for `https://attrirag-api.onrender.com/api/health` to return `{"status":"ok"}`.
+3. Set `LLM_API_KEY` to the server-side OpenAI API key.
+4. Wait for `https://attrirag-api.onrender.com/api/health` to return `{"status":"ok"}`.
+5. Open `https://attrirag-api.onrender.com` to see the AttriRAG React application directly.
 
 Do not put the API key in `VITE_*` variables or repository files.
 
-## 2. Deploy/configure the frontend
+## 2. How the deployment works
 
-Set `VITE_API_BASE_URL` on the `attrirag-frontend` service to:
-
-```text
-https://attrirag-api.onrender.com
-```
-
-Build command: `npm ci && npm run build`
-
-Publish directory: `dist`
+The Render build runs `npm ci && npm run build && pip install -r backend/requirements.txt`.
+FastAPI serves the compiled React files from `dist/` at `/`, while API routes remain available under `/api`.
+The frontend calls the same-origin `/api/...` routes, so no `VITE_API_BASE_URL` is required.
 
 ## 3. Render free-tier behavior
 

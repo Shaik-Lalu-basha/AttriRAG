@@ -12,6 +12,7 @@ from fastapi import FastAPI, File, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
@@ -161,16 +162,6 @@ class Question(BaseModel):
     conversation_id: Optional[str] = None
 
 
-@app.get("/")
-def root():
-    return {
-        "name": "AttriRAG API",
-        "status": "running",
-        "health": "/api/health",
-        "documentation": "/docs",
-    }
-
-
 @app.get("/api")
 def api_root():
     return RedirectResponse(url="/docs")
@@ -291,3 +282,8 @@ async def ask_question(payload: Question):
 
     citations = list(dict.fromkeys(item["source"] for item in evidence))
     return {"answer": answer, "citations": citations, "evidence": evidence}
+
+
+FRONTEND_DIR = ROOT.parent / "dist"
+if FRONTEND_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
